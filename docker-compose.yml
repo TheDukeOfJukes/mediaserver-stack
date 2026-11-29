@@ -33,7 +33,7 @@ services:
     volumes:
       - /opt/mediaserver/jellyfin:/config
       - /mnt/media/:/data/media
-      - /mnt/media/transcodes:/transcode
+      - /mnt/ssd/transcode:/transcode
     ports:
       - "8096:8096"
     devices:
@@ -68,6 +68,7 @@ services:
     volumes:
       - /opt/mediaserver/qbittorrent:/config
       - /mnt/media:/data/media
+      - /mnt/ssd/incomplete:/incomplete
     network_mode: "service:gluetun"
     depends_on:
       gluetun:
@@ -241,6 +242,9 @@ services:
       - "traefik.http.routers.prowlarr.rule=Host(`prowlarr.media.internal`)"
       - "traefik.http.routers.prowlarr.service=prowlarr"
       - "traefik.http.services.prowlarr.loadbalancer.server.port=9696"
+      - "traefik.http.routers.dispatcharr.rule=Host(`tv.media.internal`)"
+      - "traefik.http.routers.dispatcharr.service=dispatcharr"
+      - "traefik.http.services.dispatcharr.loadbalancer.server.port=9191"
 
   prometheus:
     image: prom/prometheus:latest
@@ -397,6 +401,34 @@ services:
       - "traefik.enable=true"
       - "traefik.http.routers.gluetun-webui.rule=Host(`vpn.media.internal`)"
       - "traefik.http.services.gluetun-webui.loadbalancer.server.port=3000"
+
+  dispatcharr:
+    image: ghcr.io/dispatcharr/dispatcharr:latest
+    container_name: dispatcharr
+    mem_limit: 1g
+    restart: unless-stopped
+    network_mode: "service:gluetun"
+    depends_on:
+      gluetun:
+        condition: service_healthy
+    environment:
+      - TZ=Europe/London
+      - DISPATCHARR_ENV=aio
+      - REDIS_HOST=localhost
+      - CELERY_BROKER_URL=redis://localhost:6379/0
+      - DISPATCHARR_LOG_LEVEL=info
+      - UWSGI_WORKERS=2
+      - CELERY_MAX_WORKERS=2
+      - CELERY_MIN_WORKERS=1
+    volumes:
+      - /opt/mediaserver/dispatcharr:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsSL --max-time 5 -o /dev/null https://1.1.1.1 || exit 1"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+    labels:
+      - "deunhealth.restart.on.unhealthy=true"
 
 networks:
   default:
