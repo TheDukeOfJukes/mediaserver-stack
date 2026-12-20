@@ -79,7 +79,7 @@ services:
     container_name: prowlarr
     restart: unless-stopped
     environment:
-      - PROWLARR__SERVER__ALLOWEDHOSTS=prowlarr.media.internal,prowlarr,localhost,172.17.0.1,192.168.0.177
+      - PROWLARR__SERVER__ALLOWEDHOSTS=prowlarr.media.internal,prowlarr,localhost,172.17.0.1,192.168.0.177,gluetun
       - PUID=1000
       - PGID=1000
       - TZ=Europe/London
@@ -341,8 +341,8 @@ services:
     env_file:
       - .env
     environment:
-      - PUID=1000
-      - PGID=1000
+      - PUID=0
+      - PGID=0
       - TZ=Europe/London
       - HOMEPAGE_ALLOWED_HOSTS=home.media.internal,192.168.0.177
     volumes:
