@@ -374,7 +374,7 @@ services:
       - "traefik.http.services.seerr.loadbalancer.server.port=5055"
 
   recyclarr:
-    image: ghcr.io/recyclarr/recyclarr:8
+    image: ghcr.io/recyclarr/recyclarr:9
     container_name: recyclarr
     restart: unless-stopped
     user: "1000:1000"
