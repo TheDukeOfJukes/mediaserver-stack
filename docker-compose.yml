@@ -52,13 +52,6 @@ services:
     cpu_shares: 256
     mem_limit: 1536m
     memswap_limit: 2g
-    blkio_config:
-      weight: 100
-      device_write_bps:
-        - path: /dev/disk/by-id/usb-WD_Elements_SE_2623_575847324443353248305654-0:0
-          rate: '20mb'
-        - path: /dev/disk/by-id/usb-Seagate_Portable_NT3GBVA0-0:0
-          rate: '20mb'
     restart: unless-stopped
     environment:
       - PUID=1000
