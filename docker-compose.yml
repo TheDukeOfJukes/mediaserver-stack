@@ -338,6 +338,8 @@ services:
     image: ghcr.io/gethomepage/homepage:latest
     container_name: homepage
     restart: unless-stopped
+    env_file:
+      - .env
     environment:
       - PUID=1000
       - PGID=1000
@@ -346,6 +348,9 @@ services:
     volumes:
       - /opt/mediaserver/homepage:/app/config
       - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /mnt/disk1:/mnt/disk1:ro
+      - /mnt/disk2:/mnt/disk2:ro
+      - /mnt/media:/mnt/media:ro
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.homepage.rule=Host(`home.media.internal`)"
@@ -422,6 +427,27 @@ services:
       retries: 3
     labels:
       - "deunhealth.restart.on.unhealthy=true"
+
+  backrest:
+    image: ghcr.io/garethgeorge/backrest:latest
+    container_name: backrest
+    hostname: optiplex-mediaserver
+    restart: unless-stopped
+    ports:
+      - "9898:9898"
+    environment:
+      - BACKREST_DATA=/data
+      - BACKREST_CONFIG=/config/config.json
+      - XDG_CACHE_HOME=/cache
+      - TZ=Europe/London
+    volumes:
+      - /mnt/ssd/mediaserver/backrest/data:/data
+      - /mnt/ssd/mediaserver/backrest/config:/config
+      - /mnt/ssd/mediaserver/backrest/cache:/cache
+      - /mnt/ssd/mediaserver/backrest/tmp:/tmp
+      - /mnt/media/backups/backrest:/repos
+      - /mnt/ssd/mediaserver:/userdata/mediaserver:ro
+      - /etc:/userdata/etc:ro
 
 networks:
   default:
